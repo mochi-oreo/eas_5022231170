@@ -1,0 +1,75 @@
+{
+  "total_duration_sec": 207.84,
+  "amcl_path_length_m": 37.382,
+  "odom_path_length_m": 37.532,
+  "min_obstacle_distance_m": 0.255,
+  "warning_events": 13,
+  "danger_events": 3,
+  "results": [
+    {
+      "index": 1,
+      "room": "Ruang Kerja Barat Laut",
+      "x": -6.3,
+      "y": 3.2,
+      "yaw": 1.57,
+      "is_home": false,
+      "reached": true,
+      "outcome": "SUCCEEDED",
+      "attempts": 1,
+      "duration_sec": 25.71,
+      "nearest_obstacle_at_arrival_m": 1.189
+    },
+    {
+      "index": 2,
+      "room": "Ruang Penyimpanan Barat Daya",
+      "x": -6.4,
+      "y": -1.8,
+      "yaw": -1.57,
+      "is_home": false,
+      "reached": true,
+      "outcome": "SUCCEEDED",
+      "attempts": 1,
+      "duration_sec": 27.51,
+      "nearest_obstacle_at_arrival_m": 0.859
+    },
+    {
+      "index": 3,
+      "room": "Ruang Makan Timur Laut",
+      "x": 4.0,
+      "y": 1.2,
+      "yaw": 0.0,
+      "is_home": false,
+      "reached": true,
+      "outcome": "SUCCEEDED",
+      "attempts": 1,
+      "duration_sec": 74.5,
+      "nearest_obstacle_at_arrival_m": 1.161
+    },
+    {
+      "index": 4,
+      "room": "Ruang Kafe Tenggara",
+      "x": 6.1,
+      "y": -1.3,
+      "yaw": -1.57,
+      "is_home": false,
+      "reached": true,
+      "outcome": "SUCCEEDED",
+      "attempts": 1,
+      "duration_sec": 20.7,
+      "nearest_obstacle_at_arrival_m": 0.905
+    },
+    {
+      "index": 5,
+      "room": "Titik Awal (Ruang Tamu)",
+      "x": -3.0,
+      "y": 1.0,
+      "yaw": 0.0,
+      "is_home": true,
+      "reached": true,
+      "outcome": "SUCCEEDED",
+      "attempts": 1,
+      "duration_sec": 53.4,
+      "nearest_obstacle_at_arrival_m": 1.023
+    }
+  ]
+}

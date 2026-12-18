@@ -1,0 +1,8 @@
+geometry_msgs/Pose2D[] waypoints
+string[] room_names
+bool return_to_start
+bool use_param_if_empty
+---
+bool success
+string message
+int32 total_waypoints

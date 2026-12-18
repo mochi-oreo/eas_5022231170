@@ -1,0 +1,7 @@
+bags/*.bag
+bags/*.bag.active
+bags/*.orig.bag
+__pycache__/
+*.pyc
+.DS_Store
+frames.gv

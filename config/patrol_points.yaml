@@ -1,0 +1,29 @@
+# Koordinat titik patroli dalam frame map (meter dan radian) pada turtlebot3_house.
+# Titik awal mengikuti spawn default turtlebot3_house (-3.0, 1.0, 0.0).
+home_point:
+  room: "Titik Awal (Ruang Tamu)"
+  x: -3.0
+  y: 1.0
+  yaw: 0.0
+
+return_to_start: true
+waypoint_pause_sec: 1.5
+goal_timeout_sec: 120.0
+
+patrol_points:
+  - room: "Ruang Kerja Barat Laut"
+    x: -6.3
+    y: 3.2
+    yaw: 1.57
+  - room: "Ruang Penyimpanan Barat Daya"
+    x: -6.4
+    y: -1.8
+    yaw: -1.57
+  - room: "Ruang Makan Timur Laut"
+    x: 4.0
+    y: 1.2
+    yaw: 0.0
+  - room: "Ruang Kafe Tenggara"
+    x: 6.1
+    y: -1.3
+    yaw: -1.57
