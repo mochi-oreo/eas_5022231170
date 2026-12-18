@@ -3,7 +3,7 @@ raytrace_range: 3.5
 
 footprint: [[-0.105, -0.105], [-0.105, 0.105], [0.041, 0.105], [0.041, -0.105]]
 
-# Smaller inflation keeps narrow doorways in turtlebot3_house traversable.
+# Inflation diperkecil agar pintu sempit turtlebot3_house tetap dapat dilalui.
 inflation_radius: 0.40
 cost_scaling_factor: 6.0
 

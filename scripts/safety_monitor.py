@@ -52,7 +52,7 @@ class SafetyMonitor:
             status.sector = "NONE"
         else:
             angle_rad = msg.angle_min + min_idx * msg.angle_increment
-            # Normalize to [-180, 180] so 0 deg is straight ahead, +left, -right.
+            # Normalisasi sudut ke [-180, 180] derajat (0 depan, +kiri, -kanan).
             angle_deg = math.degrees(math.atan2(math.sin(angle_rad), math.cos(angle_rad)))
 
             status.min_distance = float(min_dist)

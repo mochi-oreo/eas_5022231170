@@ -100,7 +100,7 @@ source ~/.bashrc
 ```bash
 mkdir -p ~/catkin_ws/src
 cd ~/catkin_ws/src
-git clone <URL_REPOSITORI_GITHUB_ANDA> eas_5022231170
+git clone https://github.com/mochi-oreo/eas_5022231170.git eas_5022231170
 chmod +x ~/catkin_ws/src/eas_5022231170/scripts/*.py
 
 cd ~/catkin_ws

@@ -111,7 +111,7 @@ def main():
         with open(args.patrol, "r", encoding="utf-8") as fh:
             patrol_cfg = yaml.safe_load(fh)
 
-    # Sample evenly across the mission after initial movement begins.
+    # Ambil sampel merata sepanjang misi setelah robot mulai bergerak.
     n = len(odom_data)
     sample_fractions = np.linspace(0.10, 0.90, max(3, args.samples))
     sample_rows = []
@@ -143,7 +143,7 @@ def main():
             }
         )
 
-    # Compute drift metrics across all AMCL timestamps.
+    # Hitung metrik deviasi drift pada setiap timestamp AMCL.
     pos_diffs = []
     yaw_diffs = []
     for am in amcl_data:
@@ -168,14 +168,14 @@ def main():
     with open(stats_path, "w", encoding="utf-8") as fh:
         json.dump(stats, fh, indent=2)
 
-    # Crop tightly around the explored house map region for clean readability.
+    # Potong batas plot mengikuti area rumah yang terpetakan.
     occupied_mask = map_img < 200
     ys_occ, xs_occ = np.where(occupied_mask)
     res = (extent[1] - extent[0]) / map_img.shape[1]
     if len(xs_occ) > 0:
         x_min_m = extent[0] + max(0, xs_occ.min() - 20) * res
         x_max_m = extent[0] + min(map_img.shape[1], xs_occ.max() + 20) * res
-        # Image row 0 corresponds to extent[3] (top) in matplotlib imshow default origin='upper'.
+        # Baris 0 gambar peta bersesuaian dengan batas atas extent[3] pada origin='upper'.
         y_max_m = extent[3] - max(0, ys_occ.min() - 20) * res
         y_min_m = extent[3] - min(map_img.shape[0], ys_occ.max() + 20) * res
     else:
@@ -195,7 +195,7 @@ def main():
     ax.plot(odom_x, odom_y, color="#d95f02", linewidth=1.8, linestyle="--", label="Lintasan /odom (Odometri)", zorder=3)
     ax.plot(amcl_x, amcl_y, color="#1b7837", linewidth=2.2, label="Lintasan /amcl_pose (AMCL)", zorder=4)
 
-    # Subsample heading arrows by distance so arrows stay readable without clutter.
+    # Sampling panah arah berdasarkan jarak tempuh agar tidak saling menumpuk.
     def select_arrow_indices(xs, ys, step_m=0.85):
         selected = [0]
         acc = 0.0
