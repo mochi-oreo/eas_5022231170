@@ -189,14 +189,8 @@ def main():
     amcl_y = np.array([r["y"] for r in amcl_data])
     amcl_yaw = np.array([r["yaw_tf"] for r in amcl_data])
 
-    fig, ax = plt.subplots(figsize=(10.5, 7.5), dpi=300)
-    ax.imshow(map_img, cmap="gray", extent=extent, origin="upper", alpha=0.88)
-
-    ax.plot(odom_x, odom_y, color="#d95f02", linewidth=1.8, linestyle="--", label="Lintasan /odom (Odometri)", zorder=3)
-    ax.plot(amcl_x, amcl_y, color="#1b7837", linewidth=2.2, label="Lintasan /amcl_pose (AMCL)", zorder=4)
-
-    # Sampling panah arah berdasarkan jarak tempuh agar tidak saling menumpuk.
-    def select_arrow_indices(xs, ys, step_m=0.85):
+    # Panah arah dijarangkan berdasarkan jarak tempuh supaya tidak menumpuk.
+    def select_arrow_indices(xs, ys, step_m=1.05):
         selected = [0]
         acc = 0.0
         for i in range(1, len(xs)):
@@ -208,103 +202,43 @@ def main():
             selected.append(len(xs) - 1)
         return selected
 
-    od_idx = select_arrow_indices(odom_x, odom_y, step_m=0.95)
-    am_idx = select_arrow_indices(amcl_x, amcl_y, step_m=0.95)
+    od_idx = select_arrow_indices(odom_x, odom_y)
+    am_idx = select_arrow_indices(amcl_x, amcl_y)
 
-    ax.quiver(
-        odom_x[od_idx],
-        odom_y[od_idx],
-        np.cos(odom_yaw[od_idx]),
-        np.sin(odom_yaw[od_idx]),
-        color="#d95f02",
-        angles="xy",
-        scale_units="xy",
-        scale=2.2,
-        width=0.0032,
-        headwidth=4.0,
-        alpha=0.85,
-        zorder=5,
-        label="Arah yaw /odom",
-    )
-    ax.quiver(
-        amcl_x[am_idx],
-        amcl_y[am_idx],
-        np.cos(amcl_yaw[am_idx]),
-        np.sin(amcl_yaw[am_idx]),
-        color="#1b7837",
-        angles="xy",
-        scale_units="xy",
-        scale=2.2,
-        width=0.0036,
-        headwidth=4.2,
-        zorder=6,
-        label="Arah yaw /amcl_pose",
-    )
+    fig, ax = plt.subplots(figsize=(8.8, 6.2), dpi=200)
+    ax.imshow(map_img, cmap="gray", extent=extent, origin="upper")
+    ax.plot(odom_x, odom_y, "r--", linewidth=1.4, label="/odom")
+    ax.plot(amcl_x, amcl_y, "b-", linewidth=1.6, label="/amcl_pose")
+    ax.quiver(odom_x[od_idx], odom_y[od_idx], np.cos(odom_yaw[od_idx]), np.sin(odom_yaw[od_idx]),
+              color="red", angles="xy", scale_units="xy", scale=2.3, width=0.003, alpha=0.85,
+              label="Heading /odom")
+    ax.quiver(amcl_x[am_idx], amcl_y[am_idx], np.cos(amcl_yaw[am_idx]), np.sin(amcl_yaw[am_idx]),
+              color="blue", angles="xy", scale_units="xy", scale=2.3, width=0.0032, alpha=0.9,
+              label="Heading /amcl_pose")
 
     if patrol_cfg:
         home = patrol_cfg.get("home_point")
         if home:
-            ax.scatter(
-                home["x"],
-                home["y"],
-                marker="*",
-                s=190,
-                color="#7570b3",
-                edgecolor="black",
-                linewidth=0.8,
-                zorder=8,
-                label="Titik Awal / Home",
-            )
-            ax.annotate(
-                "Start/Home",
-                (home["x"], home["y"]),
-                textcoords="offset points",
-                xytext=(-44, -22),
-                fontsize=8.5,
-                fontweight="bold",
-                color="#3f2d75",
-                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#7570b3", alpha=0.92),
-            )
+            ax.plot(home["x"], home["y"], "k*", markersize=10, label="Start / Home")
+            ax.text(home["x"] - 0.85, home["y"] - 0.55, "Start", fontsize=8.5)
+        offsets = [(0.22, 0.18), (0.25, -0.35), (0.22, 0.18), (0.25, -0.35)]
         for i, wp in enumerate(patrol_cfg.get("patrol_points", []), start=1):
-            ax.scatter(
-                wp["x"],
-                wp["y"],
-                marker="o",
-                s=75,
-                color="#1f78b4",
-                edgecolor="white",
-                linewidth=1.0,
-                zorder=7,
-                label="Titik Patroli" if i == 1 else None,
-            )
-            ax.annotate(
-                f"WP{i}",
-                (wp["x"], wp["y"]),
-                textcoords="offset points",
-                xytext=(6, 6),
-                fontsize=8.5,
-                fontweight="bold",
-                color="#0b3c5d",
-                bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#1f78b4", alpha=0.85),
-            )
+            ax.plot(wp["x"], wp["y"], "go", markersize=6, label="Waypoint" if i == 1 else None)
+            dx, dy = offsets[(i - 1) % len(offsets)]
+            ax.text(wp["x"] + dx, wp["y"] + dy, f"WP{i}", fontsize=8.5, color="darkgreen")
 
     ax.set_xlim(x_min_m, x_max_m)
     ax.set_ylim(y_min_m, y_max_m)
     ax.set_aspect("equal")
-    ax.grid(True, linestyle=":", linewidth=0.6, alpha=0.6)
-    ax.set_xlabel("X pada frame map (meter)", fontsize=10)
-    ax.set_ylabel("Y pada frame map (meter)", fontsize=10)
-    ax.set_title(
-        "Perbandingan Lintasan dan Arah Orientasi (/odom vs /amcl_pose) di Atas Peta turtlebot3_house",
-        fontsize=11.5,
-        fontweight="bold",
-        pad=10,
-    )
-    ax.legend(loc="lower right", fontsize=8.5, framealpha=0.92)
+    ax.grid(True, alpha=0.35)
+    ax.set_xlabel("X (m)")
+    ax.set_ylabel("Y (m)")
+    ax.set_title("Perbandingan Lintasan /odom dan /amcl_pose")
+    ax.legend(loc="lower right", fontsize=8)
     plt.tight_layout()
 
     plot_path = os.path.join(args.out_dir, "trajectory_odom_vs_amcl.png")
-    plt.savefig(plot_path, dpi=300)
+    plt.savefig(plot_path, dpi=200)
     plt.close(fig)
 
     print("=== RINGKASAN ANALISIS POSE (SOAL 5) ===")

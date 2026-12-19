@@ -1,10 +1,10 @@
 {
-  "total_duration_sec": 207.84,
-  "amcl_path_length_m": 37.382,
-  "odom_path_length_m": 37.532,
-  "min_obstacle_distance_m": 0.255,
-  "warning_events": 13,
-  "danger_events": 3,
+  "total_duration_sec": 196.64,
+  "amcl_path_length_m": 36.682,
+  "odom_path_length_m": 37.307,
+  "min_obstacle_distance_m": 0.257,
+  "warning_events": 12,
+  "danger_events": 1,
   "results": [
     {
       "index": 1,
@@ -16,8 +16,8 @@
       "reached": true,
       "outcome": "SUCCEEDED",
       "attempts": 1,
-      "duration_sec": 25.71,
-      "nearest_obstacle_at_arrival_m": 1.189
+      "duration_sec": 23.21,
+      "nearest_obstacle_at_arrival_m": 1.224
     },
     {
       "index": 2,
@@ -29,8 +29,8 @@
       "reached": true,
       "outcome": "SUCCEEDED",
       "attempts": 1,
-      "duration_sec": 27.51,
-      "nearest_obstacle_at_arrival_m": 0.859
+      "duration_sec": 24.6,
+      "nearest_obstacle_at_arrival_m": 0.854
     },
     {
       "index": 3,
@@ -42,8 +42,8 @@
       "reached": true,
       "outcome": "SUCCEEDED",
       "attempts": 1,
-      "duration_sec": 74.5,
-      "nearest_obstacle_at_arrival_m": 1.161
+      "duration_sec": 72.0,
+      "nearest_obstacle_at_arrival_m": 1.227
     },
     {
       "index": 4,
@@ -55,8 +55,8 @@
       "reached": true,
       "outcome": "SUCCEEDED",
       "attempts": 1,
-      "duration_sec": 20.7,
-      "nearest_obstacle_at_arrival_m": 0.905
+      "duration_sec": 17.7,
+      "nearest_obstacle_at_arrival_m": 0.873
     },
     {
       "index": 5,
@@ -68,8 +68,8 @@
       "reached": true,
       "outcome": "SUCCEEDED",
       "attempts": 1,
-      "duration_sec": 53.4,
-      "nearest_obstacle_at_arrival_m": 1.023
+      "duration_sec": 53.1,
+      "nearest_obstacle_at_arrival_m": 0.97
     }
   ]
 }
