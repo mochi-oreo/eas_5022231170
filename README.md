@@ -1,101 +1,41 @@
-# eas_5022231170: Robot Patroli Otonom TurtleBot3 Burger
+# eas_5022231170
 
-Implementasi sistem navigasi dan patroli otonom untuk **TurtleBot3 Burger** pada simulasi Gazebo dunia `turtlebot3_house` (ROS 1 Noetic, Ubuntu 20.04) sebagai proyek Evaluasi Akhir Semester (EAS) mata kuliah **Sistem Robot Otonom (EE234755)**, Departemen Teknik Elektro, FTEIC ITS.
+Package catkin ROS 1 Noetic untuk proyek EAS Sistem Robot Otonom (EE234755), Departemen Teknik Elektro ITS: robot patroli otonom TurtleBot3 Burger pada dunia simulasi Gazebo `turtlebot3_house`.
 
-- **Nama:** Darvesh Valubia Nabel
-- **NRP:** 5022231170
-- **Dosen Pengampu:** Ardiar Diandra Putra Suharsono S.T., M.T.
+- Nama: Darvesh Valubia Nabel
+- NRP: 5022231170
+- Dosen: Ardiar Diandra Putra Suharsono S.T., M.T.
 
----
+## Ringkasan Isi Package
 
-## Fitur Utama
+- `scripts/mission_manager.py`: mengatur urutan titik patroli dari parameter YAML atau service `/start_patrol`, mengirim target ke `move_base` lewat `actionlib`, menangani retry dengan `clear_costmaps`, lalu kembali ke titik awal tanpa teleop.
+- `scripts/safety_monitor.py`: membaca `/scan`, membuang jarak `inf`/`nan`, lalu memublikasikan jarak & sudut rintangan terdekat pada topik `/obstacle_status`.
+- `scripts/patrol_metrics.py`: mencatat waktu, panjang lintasan `/amcl_pose` dan `/odom`, jarak rintangan terdekat ke `logs/mission_summary.json`, sekaligus mengirim `/patrol_path_amcl` dan `/patrol_waypoints_markers` untuk RViz.
+- `scripts/pose_analysis.py`: skrip offline untuk Soal 5 (konversi quaternion ke yaw manual vs `tf.transformations.euler_from_quaternion`, perbandingan dengan `/amcl_pose`, serta plot lintasan berpanah arah di atas peta).
+- `msg/ObstacleStatus.msg` & `srv/StartPatrol.srv`: custom message status rintangan dan custom service pemicu/pengganti daftar waypoint.
+- `launch/eas_patrol.launch` & `launch/eas_mapping.launch`: berkas launch utama navigasi+misi dan berkas bantu pemetaan SLAM `gmapping`.
+- `maps/map.pgm` & `maps/map.yaml`: peta `turtlebot3_house` hasil `gmapping`.
+- `config/`: konfigurasi `patrol_points.yaml`, parameter costmap/DWA khusus pintu sempit (`inflation_radius: 0.40`), dan preset tampilan `patrol_rviz.rviz`.
 
-1. **Pemetaan SLAM (`gmapping`)**: Membangun peta okupansi `turtlebot3_house` (`maps/map.pgm` dan `maps/map.yaml`) serta merekam rosbag pemetaan (`mapping.bag`).
-2. **Lokalisasi dan Navigasi Otonom**: Menjalankan `map_server`, `amcl`, `move_base` (Global Planner `NavfnROS` + Local Planner `DWAPlannerROS`), dan seluruh node misi dalam **satu perintah `roslaunch`**.
-3. **Tiga Node Misi Buatan Sendiri**:
-   - `mission_manager.py`: Mengelola urutan titik patroli dari parameter YAML atau service `/start_patrol`, mengirim goal ke `move_base` melalui `actionlib`, menangani pemulihan (*clear costmaps* + retry), dan mengembalikan robot ke titik awal tanpa teleop.
-   - `safety_monitor.py`: Melakukan subscribe ke `/scan`, menyaring jarak valid LiDAR, dan memublikasikan status rintangan terdekat pada `/obstacle_status` (`eas_5022231170/ObstacleStatus`).
-   - `patrol_metrics.py`: Melakukan subscribe ke `/amcl_pose`, `/odom`, `/obstacle_status`, dan `/patrol_status`, memublikasikan jalur (`/patrol_path_amcl`, `/patrol_path_odom`) serta penanda titik patroli (`/patrol_waypoints_markers`) untuk RViz, dan menyimpan ringkasan metrik ke `logs/mission_summary.json`.
-4. **Custom Message dan Custom Service**:
-   - `msg/ObstacleStatus.msg`: Jarak minimum, sudut azimuth, status deteksi, level keamanan (`SAFE`/`WARNING`/`DANGER`), dan sektor arah rintangan.
-   - `srv/StartPatrol.srv`: Menerima daftar titik patroli baru (`geometry_msgs/Pose2D[]`), nama ruangan, dan opsi kembali ke titik awal tanpa mengubah kode.
-5. **Analisis Pose Offline (`scripts/pose_analysis.py`)**: Mengonversi quaternion ke sudut yaw secara manual, memverifikasinya terhadap `tf.transformations.euler_from_quaternion`, serta memplot lintasan dan panah arah `/odom` vs `/amcl_pose` di atas peta hasil SLAM.
+*(Berkas `bags/mapping.bag` dan `bags/mission.bag` tidak masuk ke Git dan dibagikan lewat tautan Google Drive di laporan PDF.)*
 
----
+## Instalasi dan Build (Ubuntu 20.04, ROS 1 Noetic)
 
-## Struktur Package
-
-```text
-eas_5022231170/
-├── CMakeLists.txt
-├── package.xml
-├── README.md
-├── config/
-│   ├── costmap_common_params_burger.yaml
-│   ├── dwa_local_planner_params_burger.yaml
-│   ├── global_costmap_params.yaml
-│   ├── local_costmap_params.yaml
-│   ├── move_base_params.yaml
-│   ├── patrol_points.yaml
-│   └── patrol_rviz.rviz
-├── launch/
-│   ├── eas_mapping.launch
-│   └── eas_patrol.launch
-├── maps/
-│   ├── map.pgm
-│   └── map.yaml
-├── msg/
-│   └── ObstacleStatus.msg
-├── srv/
-│   └── StartPatrol.srv
-├── scripts/
-│   ├── mission_manager.py
-│   ├── safety_monitor.py
-│   ├── patrol_metrics.py
-│   └── pose_analysis.py
-├── logs/
-│   └── mission_summary.json
-└── docs/
-    ├── diagram_sense_think_act.png
-    ├── frames.pdf
-    ├── map_slam_result.png
-    ├── rqt_graph.png
-    ├── rviz_mission_path.png
-    └── trajectory_odom_vs_amcl.png
-```
-
-*(Berkas `bags/mapping.bag` dan `bags/mission.bag` tidak dimasukkan ke Git melalui `.gitignore` dan dibagikan melalui tautan cloud pada laporan PDF.)*
-
----
-
-## Prasyarat dan Instalasi
-
-Platform yang diuji: **Ubuntu 20.04 LTS (WSL 2)** dengan **ROS 1 Noetic** dan **Gazebo 11**.
-
-### 1. Instalasi Paket Dependensi ROS
+Pasang dependensi ROS yang diperlukan:
 
 ```bash
 sudo apt update
 sudo apt install -y \
-  ros-noetic-turtlebot3 \
-  ros-noetic-turtlebot3-simulations \
-  ros-noetic-slam-gmapping \
-  ros-noetic-map-server \
-  ros-noetic-amcl \
-  ros-noetic-move-base \
-  ros-noetic-dwa-local-planner \
-  ros-noetic-rqt-graph \
+  ros-noetic-turtlebot3 ros-noetic-turtlebot3-simulations \
+  ros-noetic-slam-gmapping ros-noetic-map-server ros-noetic-amcl \
+  ros-noetic-move-base ros-noetic-dwa-local-planner ros-noetic-rqt-graph \
   python3-matplotlib python3-yaml python3-pil
-```
 
-Tetapkan model TurtleBot3 secara permanen:
-
-```bash
 echo "export TURTLEBOT3_MODEL=burger" >> ~/.bashrc
 source ~/.bashrc
 ```
 
-### 2. Clone dan Build Catkin Workspace
+Clone ke catkin workspace lalu build:
 
 ```bash
 mkdir -p ~/catkin_ws/src
@@ -108,63 +48,50 @@ catkin_make
 source ~/catkin_ws/devel/setup.bash
 ```
 
-Untuk membuka dan memeriksa kode di VS Code (WSL):
-
-```bash
-code ~/catkin_ws/src/eas_5022231170
-```
-
----
-
 ## Cara Menjalankan
 
-### A. Tahap Pemetaan SLAM (Soal 3)
+### 1. Pemetaan SLAM (Soal 3)
 
-Buka 4 terminal terpisah (bisa menggunakan tab Integrated Terminal pada VS Code):
+Jalankan pada terminal terpisah:
 
 ```bash
-# Terminal 1: Jalankan dunia simulasi Gazebo
+# Terminal 1: Gazebo
 roslaunch turtlebot3_gazebo turtlebot3_house.launch
 
-# Terminal 2: Jalankan SLAM gmapping dan RViz
+# Terminal 2: gmapping + RViz
 roslaunch eas_5022231170 eas_mapping.launch
 
-# Terminal 3: Rekam rosbag pemetaan
+# Terminal 3: rekam rosbag pemetaan
 mkdir -p ~/catkin_ws/src/eas_5022231170/bags
 rosbag record --lz4 -O ~/catkin_ws/src/eas_5022231170/bags/mapping.bag /scan /odom /tf /tf_static
 
-# Terminal 4: Kendali manual teleop (hanya diperbolehkan pada tahap pemetaan)
+# Terminal 4: teleop (hanya untuk tahap pemetaan)
 rosrun turtlebot3_teleop turtlebot3_teleop_key
 ```
 
-Setelah seluruh ruangan terpetakan, simpan peta sebelum menutup `gmapping`:
+Simpan peta sebelum menutup `gmapping`:
 
 ```bash
 rosrun map_server map_saver -f ~/catkin_ws/src/eas_5022231170/maps/map
 ```
 
-### B. Misi Patroli Otonom Tanpa Teleop (Soal 4)
+### 2. Misi Patroli Otonom Tanpa Teleop (Soal 4)
 
-Seluruh lokalisasi (`map_server`, `amcl`), navigasi (`move_base`), dan tiga node misi dijalankan dengan **satu perintah `roslaunch`** (Gazebo dan RViz dapat dijalankan terpisah, atau RViz otomatis dibuka dengan `open_rviz:=true`):
+Seluruh lokalisasi (`map_server`, `amcl`), navigasi (`move_base`), dan 3 node misi dijalankan dengan satu perintah `roslaunch`:
 
 ```bash
-# Terminal 1: Jalankan Gazebo turtlebot3_house
+# Terminal 1: Gazebo
 roslaunch turtlebot3_gazebo turtlebot3_house.launch
 
-# Terminal 2: Rekam rosbag misi penuh
+# Terminal 2: rekam rosbag misi
 rosbag record --lz4 -O ~/catkin_ws/src/eas_5022231170/bags/mission.bag \
   /odom /amcl_pose /scan /cmd_vel /tf /tf_static
 
-# Terminal 3: Jalankan seluruh sistem navigasi dan node misi (satu roslaunch)
+# Terminal 3: jalankan navigasi + seluruh node misi (+ RViz opsional)
 roslaunch eas_5022231170 eas_patrol.launch open_rviz:=true
 ```
 
-*(Jika ingin membuka RViz pada terminal terpisah, jalankan `roslaunch eas_5022231170 eas_patrol.launch` lalu jalankan `rosrun rviz rviz -d $(rospack find eas_5022231170)/config/patrol_rviz.rviz`.)*
-
-### C. Mengganti Titik Patroli Tanpa Mengubah Kode
-
-1. **Melalui berkas YAML**: Ubah daftar koordinat pada `config/patrol_points.yaml` lalu jalankan ulang `eas_patrol.launch` (atau arahkan ke file lain lewat argumen `patrol_config:=/path/ke/file.yaml`).
-2. **Melalui Custom Service `/start_patrol`** (misalnya saat menjalankan `roslaunch eas_5022231170 eas_patrol.launch auto_start:=false`):
+Untuk mengganti titik patroli tanpa mengubah kode, edit `config/patrol_points.yaml` atau jalankan `eas_patrol.launch auto_start:=false` lalu panggil service `/start_patrol`:
 
 ```bash
 rosservice call /start_patrol "{
@@ -180,18 +107,14 @@ rosservice call /start_patrol "{
 }"
 ```
 
-### D. Pengambilan Artefak Arsitektur (Soal 1)
-
-Saat sistem sedang aktif berjalan:
+### 3. Cek Grafik Node, Pohon TF, dan Analisis Pose (Soal 1 & 5)
 
 ```bash
+# Saat sistem aktif:
 rqt_graph
 rosrun tf view_frames
-```
 
-### E. Analisis Pose dan Lintasan dari Rosbag (Soal 5)
-
-```bash
+# Analisis offline dari mission.bag:
 python3 ~/catkin_ws/src/eas_5022231170/scripts/pose_analysis.py \
   --bag ~/catkin_ws/src/eas_5022231170/bags/mission.bag \
   --map ~/catkin_ws/src/eas_5022231170/maps/map.yaml \
@@ -199,20 +122,3 @@ python3 ~/catkin_ws/src/eas_5022231170/scripts/pose_analysis.py \
   --out-dir ~/catkin_ws/src/eas_5022231170/docs \
   --samples 5
 ```
-
----
-
-## Ringkasan Jalur Komunikasi ROS
-
-| Jalur Komunikasi | Jenis | Tipe | Peran |
-| :--- | :--- | :--- | :--- |
-| `/scan` | Topic | `sensor_msgs/LaserScan` | Data jarak LiDAR 360 derajat dari Gazebo ke `amcl`, `move_base`, dan `safety_monitor` |
-| `/odom` | Topic | `nav_msgs/Odometry` | Estimasi pose dan kecepatan odometri roda |
-| `/amcl_pose` | Topic | `geometry_msgs/PoseWithCovarianceStamped` | Pose robot terlokalisasi pada frame `map` beserta kovariansi |
-| `/cmd_vel` | Topic | `geometry_msgs/Twist` | Perintah kecepatan linear dan angular dari `move_base` ke penggerak diferensial |
-| `/obstacle_status` | Topic (Custom) | `eas_5022231170/ObstacleStatus` | Jarak, sudut, sektor, dan tingkat bahaya rintangan terdekat secara kontinu |
-| `/patrol_status` | Topic | `std_msgs/String` | Status progres misi dan hasil setiap titik patroli (JSON) ke `patrol_metrics` |
-| `/patrol_path_amcl`, `/patrol_waypoints_markers` | Topic | `nav_msgs/Path`, `visualization_msgs/MarkerArray` | Visualisasi lintasan aktual dan penanda titik patroli di RViz |
-| `/start_patrol` | Service (Custom) | `eas_5022231170/StartPatrol` | Memicu misi atau mengganti daftar titik patroli secara dinamis tanpa ubah kode |
-| `/move_base/clear_costmaps` | Service | `std_srvs/Empty` | Membersihkan costmap saat terjadi kegagalan sebelum percobaan ulang goal |
-| `/move_base` | Action | `move_base_msgs/MoveBaseAction` | Pengiriman goal navigasi asinkron dengan feedback progres, pembatalan, dan status akhir |
